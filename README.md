@@ -52,8 +52,10 @@ Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
   version TOTO uses has no working in-between frame generation.
 
 ## Optional covers
-Box art is not distributed. If you have your own scans, see
-`launcher_toto\artwork\README.txt`. Without them, TOTO shows plain cards.
+Box art is not distributed. If you have your own scans, save them as
+`covers\africa.png` and `covers\europe.png` (see `covers\README.txt`). They
+show up in TOTO.exe and in each game's launcher, with no rebuild. Without
+them, TOTO shows plain cards.
 
 ## License
 TOTO's code follows the framework license, PolyForm Noncommercial 1.0.0.

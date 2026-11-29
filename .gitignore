@@ -100,4 +100,6 @@ starvation_dump.jsonl
 /retcomm-toolchain/*
 !/retcomm-toolchain/README.txt
 /launcher_toto/assets/cover_*.png
+/covers/*
+!/covers/README.txt
 /launcher_toto/artwork/*/front.png

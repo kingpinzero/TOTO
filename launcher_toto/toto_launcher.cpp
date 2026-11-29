@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <string>
 
 #ifdef _WIN32
@@ -46,21 +47,49 @@ struct Game {
     const char* year;
     const char* subtitle;
     const char* exe;        // without extension
-    const char* cover;      // asset file
+    const char* cover;      // bundled asset file (toto_assets/)
+    const char* user_cover; // the player's own scan, in <project>/covers/
+    const char* serial;     // disc serial: the game launcher's artwork/<serial>/
     ImVec4 accent;
     Texture tex;
 };
 
 Game g_games[2] = {
     { "Rally de Africa", "1998", "",
-      "TOTO-Africa", "cover_africa.png", ImVec4(0.98f, 0.45f, 0.13f, 1.0f), {} },
+      "TOTO-Africa", "cover_africa.png", "africa.png", "SLPS-01601",
+      ImVec4(0.98f, 0.45f, 0.13f, 1.0f), {} },
     { "Rally de Europe", "2000", "",
-      "TOTO-Europe", "cover_europe.png", ImVec4(0.16f, 0.62f, 0.98f, 1.0f), {} },
+      "TOTO-Europe", "cover_europe.png", "europe.png", "SLPS-02679",
+      ImVec4(0.16f, 0.62f, 0.98f, 1.0f), {} },
 };
 
 std::string g_base;  // executable directory, with trailing separator
 
 std::string asset(const char* name) { return g_base + "toto_assets/" + name; }
+
+// The player's covers live in ONE place, <project>/covers/ (the exe runs from
+// <project>/build-release/); the copies in toto_assets/ are only a fallback.
+std::string user_cover(const Game& g) { return g_base + "../covers/" + g.user_cover; }
+bool file_exists(const std::string& p) { std::error_code ec; return std::filesystem::is_regular_file(p, ec); }
+std::string cover_path(const Game& g) {
+    const std::string u = user_cover(g);
+    return file_exists(u) ? u : asset(g.cover);
+}
+
+// The game's own launcher reads artwork/<serial>/front.png (and the copy under
+// assets/): refresh both from covers/ right before starting the game, so a
+// cover added after the build shows up without rebuilding.
+void sync_cover(const Game& g) {
+    const std::string src = user_cover(g);
+    if (!file_exists(src)) return;
+    for (const char* dir : {"artwork/", "assets/artwork/"}) {
+        std::error_code ec;
+        const std::filesystem::path d = std::filesystem::path(g_base + dir) / g.serial;
+        std::filesystem::create_directories(d, ec);
+        std::filesystem::copy_file(src, d / "front.png",
+                                   std::filesystem::copy_options::overwrite_existing, ec);
+    }
+}
 
 Texture load_texture(const std::string& path) {
     Texture t;
@@ -96,6 +125,7 @@ void save_last_choice(int v) {
 }
 
 bool launch(const Game& g) {
+    sync_cover(g);
 #ifdef _WIN32
     std::string exe = g_base + g.exe + ".exe";
     std::wstring wexe(exe.begin(), exe.end());
@@ -204,7 +234,7 @@ int main(int, char**) {
     ImGui_ImplOpenGL3_Init("#version 330");
 
     Texture logo = load_texture(asset("logo.png"));
-    for (Game& g : g_games) g.tex = load_texture(asset(g.cover));
+    for (Game& g : g_games) g.tex = load_texture(cover_path(g));
 
     int sel = load_last_choice();
     float anim[2] = { 0, 0 };
@@ -324,7 +354,7 @@ int main(int, char**) {
                             IM_COL32(255, 255, 255, (int)(150 + 105 * a)), g.year);
                 ImGui::PopFont();
                 ImGui::PushFont(f_body);
-                std::string hint = std::string("toto_assets/") + g.cover;
+                std::string hint = std::string("covers\\") + g.user_cover;
                 ImVec2 hs2 = ImGui::CalcTextSize(hint.c_str());
                 dl->AddText(ImVec2((c0.x + c1.x - hs2.x) * 0.5f, c1.y - hs2.y - 12.0f),
                             IM_COL32(200, 205, 220, 160), hint.c_str());
