@@ -23,7 +23,10 @@ Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
   texture filtering (Nearest / Bilinear / Stable / xBR) under
   Settings > Display > Image filtering.
 - **TOTO.exe** collection launcher: choose the game, and its own settings
-  launcher opens next. It can also create a desktop shortcut.
+  launcher opens next; close the game to come back and pick the other one.
+  Each game keeps its own settings, disc and controls (`build-release\Africa`,
+  `build-release\Europe`); memory cards are shared in `saves\`. It can also
+  create a desktop shortcut.
 
 ## Requirements
 - Windows 10/11 x64.

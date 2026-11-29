@@ -98,20 +98,33 @@ foreach(_toto_target psx-runtime psx-runtime-europe)
     target_include_directories(${_toto_target} PRIVATE "${PSXRECOMP_ROOT}/runtime/include")
 endforeach()
 
-# Stage runtime configs next to the exe for direct build/ launches. Only copy
-# files that exist — never fail POST_BUILD when game_options.toml is absent.
-foreach(_PSX_RUNTIME_CONFIG game.toml game_options.toml TOTO-Europe.game.toml)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}")
-        add_custom_command(TARGET psx-runtime POST_BUILD
-            COMMAND ${CMAKE_COMMAND}
-                "-DIN=${CMAKE_CURRENT_SOURCE_DIR}/${_PSX_RUNTIME_CONFIG}"
-                "-DOUT=$<TARGET_FILE_DIR:psx-runtime>/${_PSX_RUNTIME_CONFIG}"
-                "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}"
-                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toto_stage_config.cmake"
-            COMMENT "Staging ${_PSX_RUNTIME_CONFIG}"
-            VERBATIM)
-    endif()
-endforeach()
+# TOTO: each game lives in its own folder (build-release/Africa, .../Europe).
+# The framework keeps settings.toml, disc.cfg, controls and mod options next to
+# the exe; in one shared folder the two games overwrote each other's disc.
+set_target_properties(psx-runtime PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Africa")
+set_target_properties(psx-runtime-europe PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Europe")
+
+# Stage each game's configs next to its exe. Disc paths written relative to the
+# project ("dumps/...") are rewritten relative to the exe folder, so renaming or
+# moving the project keeps working.
+function(toto_stage_configs target)
+    foreach(_cfg ${ARGN})
+        if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${_cfg}")
+            add_custom_command(TARGET ${target} POST_BUILD
+                COMMAND ${CMAKE_COMMAND}
+                    "-DIN=${CMAKE_CURRENT_SOURCE_DIR}/${_cfg}"
+                    "-DOUT=$<TARGET_FILE_DIR:${target}>/${_cfg}"
+                    "-DSRC=${CMAKE_CURRENT_SOURCE_DIR}"
+                    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/toto_stage_config.cmake"
+                COMMENT "Staging ${_cfg} for ${target}"
+                VERBATIM)
+        endif()
+    endforeach()
+endfunction()
+toto_stage_configs(psx-runtime game.toml game_options.toml)
+toto_stage_configs(psx-runtime-europe TOTO-Europe.game.toml game_options.toml)
 
 # ---- TOTO.exe: collection game picker (logo + covers) ----
 set(_TOTO_IMGUI "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui")

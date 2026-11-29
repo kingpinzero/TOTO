@@ -21,10 +21,14 @@
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <string>
 
 #ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
 #include <objbase.h>
 #include <shlobj.h>
@@ -36,6 +40,7 @@
 #endif
 #else
 #include <unistd.h>
+#include <sys/wait.h>
 #endif
 
 namespace {
@@ -50,6 +55,8 @@ struct Game {
     const char* cover;      // bundled asset file (toto_assets/)
     const char* user_cover; // the player's own scan, in <project>/covers/
     const char* serial;     // disc serial: the game launcher's artwork/<serial>/
+    const char* dir;        // the game's own folder under build-release/
+    const char* disc;       // its disc image in <project>/dumps/
     ImVec4 accent;
     Texture tex;
 };
@@ -57,13 +64,16 @@ struct Game {
 Game g_games[2] = {
     { "Rally de Africa", "1998", "",
       "TOTO-Africa", "cover_africa.png", "africa.png", "SLPS-01601",
+      "Africa", "Rally de Africa (Japan).cue",
       ImVec4(0.98f, 0.45f, 0.13f, 1.0f), {} },
     { "Rally de Europe", "2000", "",
       "TOTO-Europe", "cover_europe.png", "europe.png", "SLPS-02679",
+      "Europe", "Rally de Europe (Japan).cue",
       ImVec4(0.16f, 0.62f, 0.98f, 1.0f), {} },
 };
 
 std::string g_base;  // executable directory, with trailing separator
+SDL_Window* g_win = nullptr;
 
 std::string asset(const char* name) { return g_base + "toto_assets/" + name; }
 
@@ -80,15 +90,66 @@ std::string cover_path(const Game& g) {
 // assets/): refresh both from covers/ right before starting the game, so a
 // cover added after the build shows up without rebuilding.
 void sync_cover(const Game& g) {
-    const std::string src = user_cover(g);
+    const std::string src = cover_path(g);
     if (!file_exists(src)) return;
-    for (const char* dir : {"artwork/", "assets/artwork/"}) {
+    for (const char* sub : {"/artwork/", "/assets/artwork/"}) {
         std::error_code ec;
-        const std::filesystem::path d = std::filesystem::path(g_base + dir) / g.serial;
+        const std::filesystem::path d = std::filesystem::path(g_base + g.dir + sub) / g.serial;
         std::filesystem::create_directories(d, ec);
         std::filesystem::copy_file(src, d / "front.png",
                                    std::filesystem::copy_options::overwrite_existing, ec);
     }
+}
+
+// The game's launcher remembers the disc it last used in settings.toml (and
+// disc.cfg), often as an absolute path. Renaming or moving the project folder
+// leaves that path pointing nowhere and the game asks for the disc again. If
+// the remembered disc is gone and the project's dumps/ has it, point the game
+// back there with a path relative to the game folder.
+void repair_disc_setting(const Game& g) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path game_dir = fs::path(g_base + g.dir);
+    const std::string rel = std::string("../../dumps/") + g.disc;
+    if (!fs::is_regular_file(game_dir / rel, ec)) return;      // nothing better to offer
+    auto stale = [&](const std::string& v) {
+        if (v.empty()) return true;
+        fs::path p(v);
+        if (p.is_relative()) p = game_dir / p;
+        return !fs::is_regular_file(p, ec);
+    };
+    {   // disc.cfg: a single path.
+        const fs::path cfg = game_dir / "disc.cfg";
+        std::ifstream in(cfg);
+        std::string line;
+        if (in && std::getline(in, line)) {
+            while (!line.empty() && (line.back() == '\r' || line.back() == '\n')) line.pop_back();
+            in.close();
+            if (stale(line)) { std::ofstream out(cfg, std::ios::trunc); out << rel << "\n"; }
+        }
+    }
+    // settings.toml: the `path` key of the [disc] table.
+    const fs::path st = game_dir / "settings.toml";
+    std::ifstream in(st);
+    if (!in) return;
+    std::stringstream buf; buf << in.rdbuf(); in.close();
+    std::string out, line, table;
+    bool changed = false;
+    std::istringstream lines(buf.str());
+    while (std::getline(lines, line)) {
+        std::string t = line;
+        if (!t.empty() && t.back() == '\r') t.pop_back();
+        const size_t f = t.find_first_not_of(" \t");
+        if (f != std::string::npos && t[f] == '[') table = t.substr(f);
+        if (table.rfind("[disc]", 0) == 0 && f != std::string::npos && t.compare(f, 4, "path") == 0 &&
+            (t.size() == f + 4 || t[f + 4] == ' ' || t[f + 4] == '=')) {
+            const size_t q1 = t.find('"'), q2 = t.rfind('"');
+            const std::string v = (q1 != std::string::npos && q2 > q1) ? t.substr(q1 + 1, q2 - q1 - 1) : "";
+            if (stale(v)) { line = "path = \"" + rel + "\""; changed = true; }
+        }
+        out += line + "\n";
+    }
+    if (changed) { std::ofstream o(st, std::ios::trunc); o << out; }
 }
 
 Texture load_texture(const std::string& path) {
@@ -126,30 +187,48 @@ void save_last_choice(int v) {
 
 bool launch(const Game& g) {
     sync_cover(g);
+    repair_disc_setting(g);
 #ifdef _WIN32
-    std::string exe = g_base + g.exe + ".exe";
+    std::string dir = g_base + g.dir + "\\";
+    std::string exe = dir + g.exe + ".exe";
     std::wstring wexe(exe.begin(), exe.end());
-    std::wstring wdir(g_base.begin(), g_base.end());
+    std::wstring wdir(dir.begin(), dir.end());
     std::wstring cmd = L"\"" + wexe + L"\"";
     STARTUPINFOW si; PROCESS_INFORMATION pi;
     ZeroMemory(&si, sizeof si); si.cb = sizeof si; ZeroMemory(&pi, sizeof pi);
     if (!CreateProcessW(wexe.c_str(), &cmd[0], nullptr, nullptr, FALSE, 0, nullptr,
                         wdir.c_str(), &si, &pi)) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "TOTO",
-            (std::string("Cannot start ") + g.exe + ".exe\nRun build_windows.bat first.").c_str(), nullptr);
+            (std::string("Cannot start ") + g.dir + "\\" + g.exe + ".exe\nRun build_windows.bat first.").c_str(), nullptr);
         return false;
     }
-    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    CloseHandle(pi.hThread);
+    // Step aside while the game runs and come back when it closes: the
+    // collection is where the other game is picked.
+    SDL_HideWindow(g_win);
+    while (WaitForSingleObject(pi.hProcess, 50) == WAIT_TIMEOUT) SDL_PumpEvents();
+    CloseHandle(pi.hProcess);
+    SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
+    SDL_ShowWindow(g_win);
+    SDL_RaiseWindow(g_win);
     return true;
 #else
-    std::string exe = g_base + g.exe;
+    std::string dir = g_base + g.dir + "/";
+    std::string exe = dir + g.exe;
     pid_t pid = fork();
     if (pid == 0) {
-        if (chdir(g_base.c_str()) != 0) _exit(127);
+        if (chdir(dir.c_str()) != 0) _exit(127);
         execl(exe.c_str(), exe.c_str(), (char*)nullptr);
         _exit(127);
     }
-    return pid > 0;
+    if (pid <= 0) return false;
+    SDL_HideWindow(g_win);
+    int status = 0;
+    while (waitpid(pid, &status, WNOHANG) == 0) { SDL_PumpEvents(); SDL_Delay(50); }
+    SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
+    SDL_ShowWindow(g_win);
+    SDL_RaiseWindow(g_win);
+    return true;
 #endif
 }
 
@@ -213,7 +292,7 @@ int main(int, char**) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
-    SDL_Window* win = SDL_CreateWindow("TOTO - Prism Arts Rally Collection", 1280, 760,
+    SDL_Window* win = g_win = SDL_CreateWindow("TOTO - Prism Arts Rally Collection", 1280, 760,
                                        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if (!win) { std::fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); return 1; }
     SDL_GLContext gl = SDL_GL_CreateContext(win);
@@ -271,7 +350,7 @@ int main(int, char**) {
         }
         if (launched >= 0) {
             save_last_choice(launched);
-            if (launch(g_games[launched])) break;
+            launch(g_games[launched]);   // returns when the game closes
             launched = -1;
         }
 
@@ -397,7 +476,7 @@ int main(int, char**) {
 
         // Footer.
         ImGui::PushFont(f_body);
-        const char* help = "Invio / A: scegli il gioco  -  Esc / B: esci  -  Y: collegamento  -  Le impostazioni grafiche si aprono subito dopo";
+        const char* help = "Invio / A: scegli il gioco  -  Esc / B: esci  -  Y: collegamento  -  Chiudendo il gioco torni qui";
         ImVec2 hs = ImGui::CalcTextSize(help);
         dl->AddText(ImVec2((ds.x - hs.x) * 0.5f, ds.y * 0.94f), IM_COL32(150, 160, 185, 255), help);
         ImGui::PopFont();
