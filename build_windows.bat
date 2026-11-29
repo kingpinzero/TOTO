@@ -17,10 +17,14 @@ set "TC="
 for %%D in ("%TOTO_TOOLCHAIN%" "%HERE%retcomm-toolchain" "%HERE%..\retcomm-toolchain" "%HERE%..\..\retcomm-toolchain" "C:\retcomm-toolchain") do (
   if not defined TC if exist "%%~D\env.bat" set "TC=%%~fD"
 )
+rem The zip extracted into its own subfolder of retcomm-toolchain\ works too.
+if not defined TC for /d %%D in ("%HERE%retcomm-toolchain\*") do (
+  if not defined TC if exist "%%~D\env.bat" set "TC=%%~fD"
+)
 if not defined TC (
-  echo [TOTO] Toolchain retcomm non trovata.
-  echo        Scaricala da https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/latest
-  echo        ed estraila in retcomm-toolchain\ accanto a questo file, oppure imposta TOTO_TOOLCHAIN.
+  echo [TOTO] Toolchain retcomm non trovata / retcomm toolchain not found.
+  echo        Estraila in retcomm-toolchain\ - vedi retcomm-toolchain\README.txt
+  echo        Extract it into retcomm-toolchain\ - see retcomm-toolchain\README.txt
   pause & exit /b 1
 )
 call "%TC%\env.bat"
@@ -28,8 +32,8 @@ set "PSXRECOMP_TOOLCHAIN_DIR=%TC%"
 
 set "AF=dumps\Rally de Africa (Japan).cue"
 set "EU=dumps\Rally de Europe (Japan).cue"
-if not exist "%AF%" (echo [TOTO] Manca "%AF%" - servono i tuoi dump. & pause & exit /b 1)
-if not exist "%EU%" (echo [TOTO] Manca "%EU%" - servono i tuoi dump. & pause & exit /b 1)
+if not exist "%AF%" (echo [TOTO] Manca / missing "%AF%" - vedi / see dumps\README.txt & pause & exit /b 1)
+if not exist "%EU%" (echo [TOTO] Manca / missing "%EU%" - vedi / see dumps\README.txt & pause & exit /b 1)
 
 echo [TOTO] Il log completo viene scritto in build_log.txt
 type nul > build_log.txt

@@ -95,6 +95,9 @@ starvation_dump.jsonl
 !/.recomp.json
 
 # TOTO: the player's own discs and box-art scans are never committed.
-/dumps/
+/dumps/*
+!/dumps/README.txt
+/retcomm-toolchain/*
+!/retcomm-toolchain/README.txt
 /launcher_toto/assets/cover_*.png
 /launcher_toto/artwork/*/front.png

@@ -29,9 +29,12 @@ Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
 - Windows 10/11 x64.
 - The retcomm toolchain zip from
   [RetroPorting-Toolchains](https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/latest),
-  extracted to `retcomm-toolchain\` next to `build_windows.bat` (or set
-  `TOTO_TOOLCHAIN` to its folder).
-- Your own dumps, as `.cue` + `.bin`, in `dumps\`:
+  extracted into the `retcomm-toolchain\` folder that is already in the
+  project (see its README.txt). Only needed to build. Advanced: set
+  `TOTO_TOOLCHAIN` to use a toolchain installed elsewhere.
+- Your own dumps, as `.cue` + `.bin`, in the `dumps\` folder that is already
+  in the project (see its README.txt). Keep them after building: the game
+  reads them while you play.
   - `dumps\Rally de Africa (Japan).cue`
   - `dumps\Rally de Europe (Japan).cue`
 
