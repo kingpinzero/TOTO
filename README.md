@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="launcher_toto/assets/logo.png" alt="TOTO - Prism Arts Rally Collection" width="560">
+</p>
+
 # TOTO — Prism Arts Rally Collection
 
 Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
