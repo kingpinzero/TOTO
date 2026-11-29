@@ -19,6 +19,12 @@ Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
   not a stretched image.
 - PGXP precision: no texture warping or polygon seams on the road.
 - Extended draw distance (Stock / Extended / Maximum).
+- **Cheats** (off by default, Mods > Cheats): the classic CodeBreaker /
+  Action Replay codes for each game, as checkboxes. Rally de Africa: max
+  Championship points, all secret routes, all cars. Rally de Europe: unlock the
+  Africa rally, all Spot Race tracks, all Championship classes, race time held
+  at 00:00:00. Rally de Africa also has its own built-in unlock: on the logo
+  screen hold Select + Circle + Left + R2 + L2.
 - Modern renderer options: internal resolution, VSync, anisotropic filtering,
   texture filtering (Nearest / Bilinear / Stable / xBR) under
   Settings > Display > Image filtering.
@@ -30,11 +36,11 @@ Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
 
 ## Requirements
 - Windows 10/11 x64.
-- The retcomm toolchain zip from
-  [RetroPorting-Toolchains](https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/latest),
-  extracted into the `retcomm-toolchain\` folder that is already in the
-  project (see its README.txt). Only needed to build. Advanced: set
-  `TOTO_TOOLCHAIN` to use a toolchain installed elsewhere.
+- The retcomm toolchain. `build_windows.bat` offers to download it (about
+  200 MB) into the `retcomm-toolchain\` folder the first time; or download
+  it yourself (see `retcomm-toolchain\README.txt`). Only needed to build: you
+  can delete it afterwards. Advanced: set `TOTO_TOOLCHAIN` to use a toolchain
+  installed elsewhere.
 - Your own dumps, as `.cue` + `.bin`, in the `dumps\` folder that is already
   in the project (see its README.txt). Keep them after building: the game
   reads them while you play.

@@ -1,0 +1,44 @@
+format_version = 5
+id = "toto.cheats.africa"
+version = "1.0.0"
+name = "Cheats"
+author = "TOTO"
+description = "Classic CodeBreaker codes for Rally de Africa (NTSC-J), applied every frame while enabled. Unlocks are kept in your save once the game saves."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLPS-01601"
+
+[[feature]]
+id = "points"
+name = "Max Championship points"
+description = "Championship points held at 999."
+group = "Cheats"
+default_enabled = false
+
+[[feature]]
+id = "routes"
+name = "All secret routes"
+description = "Unlocks every secret racing route."
+group = "Cheats"
+default_enabled = false
+
+[[feature]]
+id = "cars"
+name = "All cars (routes K, A, S)"
+description = "Unlocks every car on routes K, A and S."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "points"
+id = "toto.cheat.africa.points"
+
+[[plugin]]
+feature = "routes"
+id = "toto.cheat.africa.routes"
+
+[[plugin]]
+feature = "cars"
+id = "toto.cheat.africa.cars"

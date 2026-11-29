@@ -1,0 +1,76 @@
+format_version = 5
+id = "toto.cheats.europe"
+version = "1.0.0"
+name = "Cheats"
+author = "TOTO"
+description = "Classic Action Replay codes for Rally de Europe (NTSC-J), applied every frame while enabled. Unlocks are kept in your save once the game saves."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLPS-02679"
+
+[[feature]]
+id = "africa"
+name = "Unlock the Africa rally"
+description = "Unlocks the Rally de Africa stages inside Rally de Europe."
+group = "Cheats"
+default_enabled = false
+
+[[feature]]
+id = "tracks"
+name = "All tracks in Spot Races"
+description = "Unlocks every track in Spot Race mode."
+group = "Cheats"
+default_enabled = false
+
+[[feature]]
+id = "classes"
+name = "All Championship classes"
+description = "Unlocks every class in Championship mode."
+group = "Cheats"
+default_enabled = false
+
+[[feature]]
+id = "time-zero"
+name = "Race time 00:00:00 (always 1st)"
+description = "Holds the race time at zero for the chosen manufacturer's car."
+group = "Cheats"
+default_enabled = false
+
+[[option]]
+feature = "time-zero"
+id = "car"
+label = "Car"
+description = "Pick the manufacturer of the car you drive."
+group = "Cheats"
+type = "choice"
+default = "rossini"
+
+[[option.choice]]
+value = "rossini"
+label = "Rossini"
+
+[[option.choice]]
+value = "tylor"
+label = "Tylor"
+
+[[option.choice]]
+value = "verlaine"
+label = "Verlaine"
+
+[[plugin]]
+feature = "africa"
+id = "toto.cheat.europe.africa"
+
+[[plugin]]
+feature = "tracks"
+id = "toto.cheat.europe.tracks"
+
+[[plugin]]
+feature = "classes"
+id = "toto.cheat.europe.classes"
+
+[[plugin]]
+feature = "time-zero"
+id = "toto.cheat.europe.time"

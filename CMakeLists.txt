@@ -38,9 +38,30 @@ if(NOT IS_DIRECTORY "${PSX_PRELOADED_MODS}")
     set(PSX_PRELOADED_MODS "NONE")
 endif()
 
+# TOTO: each game gets its own copy of the catalog without the OTHER game's
+# packages (today: the per-game cheats). The launcher lists every staged
+# package, so Rally de Africa would otherwise show Rally de Europe's cheats.
+# The copies are refreshed at configure time; the glob re-runs configure
+# whenever a manifest changes.
+file(GLOB_RECURSE _toto_mod_files CONFIGURE_DEPENDS "${PSX_PRELOADED_MODS}/*")
+function(toto_game_mods out_var name skip_package)
+    set(_dst "${CMAKE_CURRENT_BINARY_DIR}/toto_mods_${name}")
+    file(REMOVE_RECURSE "${_dst}")
+    file(COPY "${PSX_PRELOADED_MODS}/" DESTINATION "${_dst}"
+         PATTERN "${skip_package}" EXCLUDE)
+    set(${out_var} "${_dst}" PARENT_SCOPE)
+endfunction()
+if(NOT PSX_PRELOADED_MODS STREQUAL "NONE")
+    toto_game_mods(TOTO_MODS_AFRICA africa toto.cheats.europe)
+    toto_game_mods(TOTO_MODS_EUROPE europe toto.cheats.africa)
+else()
+    set(TOTO_MODS_AFRICA NONE)
+    set(TOTO_MODS_EUROPE NONE)
+endif()
+
 # ---- Rally de Africa (SLPS-01601) ----
 psxrecomp_add_game_runtime(psx-runtime
-    PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
+    PRELOADED_MODS_DIR "${TOTO_MODS_AFRICA}"
     # ENABLE_NETPLAY_IF_PRESENT
     # NETPLAY_LOBBY_URL "ws://netplay.retcomm.net:8765"
     # ENABLE_SETUP_WIZARD
@@ -66,7 +87,7 @@ psxrecomp_add_game_runtime(psx-runtime
 
 # ---- Rally de Europe (SLPS-02679) ----
 psxrecomp_add_game_runtime(psx-runtime-europe
-    PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
+    PRELOADED_MODS_DIR "${TOTO_MODS_EUROPE}"
     # ENABLE_NETPLAY_IF_PRESENT
     # NETPLAY_LOBBY_URL "ws://netplay.retcomm.net:8765"
     # ENABLE_SETUP_WIZARD
