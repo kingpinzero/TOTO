@@ -16213,12 +16213,32 @@ void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logic
         const float right = ImGui::GetWindowContentRegionMax().x;
         const float y = hdr_top + px(6.0f);
         if (m->view == LNG_VIEW_DASHBOARD) {
-            const int count = 1 + (m->mods ? 1 : 0) +
+#ifdef TOTO_NO_DESK_ICON
+            /* TOTO: started from the TOTO.exe collection (it sets
+             * TOTO_COLLECTION): a button back to it, which closes this
+             * launcher like the window's X; TOTO.exe is waiting and returns. */
+            const char* toto_env = getenv("TOTO_COLLECTION");
+            const int toto_back = toto_env && toto_env[0] == '1';
+#else
+            const int toto_back = 0;
+#endif
+            const int count = 1 + (m->mods ? 1 : 0) + toto_back +
                               (m->has_assist_tools ? 1 : 0) +
                               ((m->credits_text && m->credits_text[0]) ? 1 : 0);
             const float w = px(110.0f);
             const float total = w * count + gap * (count - 1);
             ImGui::SetCursorPos(ImVec2(right - total, y));
+            if (toto_back) {
+                if (ImGui::Button("< TOTO", ImVec2(w, px(34)))) {
+                    SDL_Event quit_ev;
+                    SDL_zero(quit_ev);
+                    quit_ev.type = SDL_EVENT_QUIT;
+                    SDL_PushEvent(&quit_ev);
+                }
+                if (ImGui::IsItemHovered())
+                    ImGui::SetTooltip("Back to the TOTO collection");
+                ImGui::SameLine(0, gap);
+            }
             if (ImGui::Button(ui_text("Settings"), ImVec2(w, px(34))))
                 launcher_model_set_view(m, LNG_VIEW_SETTINGS);
             if (m->mods) {

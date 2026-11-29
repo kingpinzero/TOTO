@@ -196,6 +196,8 @@ bool launch(const Game& g) {
     std::wstring cmd = L"\"" + wexe + L"\"";
     STARTUPINFOW si; PROCESS_INFORMATION pi;
     ZeroMemory(&si, sizeof si); si.cb = sizeof si; ZeroMemory(&pi, sizeof pi);
+    // Inherited by the game: its launcher then shows a "< TOTO" button.
+    SetEnvironmentVariableW(L"TOTO_COLLECTION", L"1");
     if (!CreateProcessW(wexe.c_str(), &cmd[0], nullptr, nullptr, FALSE, 0, nullptr,
                         wdir.c_str(), &si, &pi)) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "TOTO",
@@ -218,6 +220,7 @@ bool launch(const Game& g) {
     pid_t pid = fork();
     if (pid == 0) {
         if (chdir(dir.c_str()) != 0) _exit(127);
+        setenv("TOTO_COLLECTION", "1", 1);
         execl(exe.c_str(), exe.c_str(), (char*)nullptr);
         _exit(127);
     }
