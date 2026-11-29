@@ -1818,6 +1818,13 @@ def _resolve_runtime_exe(build_dir: Path, target: str, exe_basename: str):
         for path in (build_dir / name, build_dir / f"{name}.exe"):
             if path.is_file():
                 return path, None
+    # TOTO: a title may give each program its own folder under the build dir
+    # (RUNTIME_OUTPUT_DIRECTORY, e.g. build-release/Africa/); look one level down.
+    for name in names:
+        for sub in sorted(p for p in build_dir.iterdir() if p.is_dir()):
+            for path in (sub / name, sub / f"{name}.exe"):
+                if path.is_file():
+                    return path, None
 
     # Nothing matched. Distinguish the two very different reasons, because
     # "binary missing" after a clean build reads as a build failure and is not
