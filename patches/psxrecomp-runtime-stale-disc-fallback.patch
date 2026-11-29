@@ -1,0 +1,27 @@
+--- a/runtime/src/main.cpp
++++ b/runtime/src/main.cpp
+@@ -20094,6 +20094,24 @@
+         }
+         if (us.has_disc_path && !disc_override_path)
+             resolved_disc = resolve_persisted_disc_path(us.disc_path, exe_dir_from_argv(argv[0]));
++        /* TOTO: the launcher remembers the disc as a full path. After the
++         * game folder is renamed or moved that file is gone, while the
++         * config's own (project-relative) disc still resolves: use it rather
++         * than failing disc verification. */
++        if (!disc_override_path && !game_discs.empty() && !resolved_disc.empty()) {
++            std::error_code toto_ec;
++            if (!std::filesystem::exists(resolved_disc, toto_ec)) {
++                const int own = std::min(std::max(selected_disc_index, 1),
++                                         (int)game_discs.size());
++                if (std::filesystem::exists(game_discs[own - 1], toto_ec)) {
++                    std::fprintf(stdout,
++                        "psxrecomp: remembered disc %s no longer exists; "
++                        "using the configured disc instead\n",
++                        resolved_disc.string().c_str());
++                    resolved_disc = normalize_disc_path_for_launch(game_discs[own - 1]);
++                }
++            }
++        }
+         /* Multi-disc precedence. [disc] selected is authoritative ONLY WHEN
+          * PRESENT; absent it, [disc] path decides and the index is derived
+          * from it.
