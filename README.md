@@ -43,7 +43,8 @@ Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
   installed elsewhere.
 - Your own dumps, as `.cue` + `.bin`, in the `dumps\` folder that is already
   in the project (see its README.txt). Keep them after building: the game
-  reads them while you play.
+  reads them while you play. They are found automatically, even if you
+  later rename or move the TOTO folder.
   - `dumps\Rally de Africa (Japan).cue`
   - `dumps\Rally de Europe (Japan).cue`
 
