@@ -22453,11 +22453,12 @@ session_reboot:
     }
     if (!g_program_discs.empty()) {
         const int lock_result=psx_program_set_lock_acquire(memcard_dir_str.c_str());
+        /* TOTO: the collection launcher never runs both games at once, so a
+         * lock that cannot be created (antivirus, sync client, odd folder
+         * permissions) is not worth refusing the game over. */
         if (lock_result < 0)
-            return refuse_start("program_set_lock", "Memory cards unavailable",
-                "Exclusive access to this game's shared memory cards could not be "
-                "established. Check the saves folder's permissions and try again.",
-                s_player_message_seq);
+            std::fprintf(stdout, "psxrecomp: memory card lock unavailable in %s; "
+                         "continuing without it\n", memcard_dir_str.c_str());
         if (lock_result == 0) {
             const unsigned lock_messages = s_player_message_seq;
             launcher_warning("Already running",

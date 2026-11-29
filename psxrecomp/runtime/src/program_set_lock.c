@@ -31,13 +31,29 @@ int psx_program_set_lock_acquire(const char *saves_dir)
 
 #if defined(_WIN32)
     if (s_lock != INVALID_HANDLE_VALUE) return 1;
-    /* Share mode 0: a second open fails with a sharing violation while this
-     * handle lives. DELETE_ON_CLOSE removes the file when the process ends. */
-    s_lock = CreateFileA(path, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
-                         FILE_ATTRIBUTE_NORMAL | FILE_FLAG_DELETE_ON_CLOSE,
-                         NULL);
-    if (s_lock != INVALID_HANDLE_VALUE) return 1;
-    return GetLastError() == ERROR_SHARING_VIOLATION ? 0 : -1;
+    /* TOTO: share mode 0 alone gives exclusivity while the handle lives.
+     * No DELETE_ON_CLOSE: a file still being deleted (an antivirus or sync
+     * client holding it a moment after the previous game closed) makes the
+     * open fail with ACCESS_DENIED, which refused the game outright. The
+     * small file simply stays in saves\. Transient failures are retried
+     * for about two seconds before giving up. */
+    {
+        DWORD err = 0;
+        int attempt;
+        for (attempt = 0; attempt < 20; ++attempt) {
+            s_lock = CreateFileA(path, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
+                                 FILE_ATTRIBUTE_NORMAL, NULL);
+            if (s_lock != INVALID_HANDLE_VALUE) return 1;
+            err = GetLastError();
+            if (err != ERROR_SHARING_VIOLATION && err != ERROR_ACCESS_DENIED &&
+                err != ERROR_LOCK_VIOLATION)
+                break;
+            Sleep(100);
+        }
+        fprintf(stderr, "psxrecomp: program-set lock %s failed (Windows error %lu)\n",
+                path, (unsigned long)err);
+        return err == ERROR_SHARING_VIOLATION ? 0 : -1;
+    }
 #else
     if (s_lock >= 0) return 1;
     int flags = O_CREAT | O_RDWR;
