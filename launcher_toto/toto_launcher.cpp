@@ -105,13 +105,16 @@ void sync_cover(const Game& g) {
 // disc.cfg), often as an absolute path. Renaming or moving the project folder
 // leaves that path pointing nowhere and the game asks for the disc again. If
 // the remembered disc is gone and the project's dumps/ has it, point the game
-// back there with a path relative to the game folder.
+// back there.
 void repair_disc_setting(const Game& g) {
     namespace fs = std::filesystem;
     std::error_code ec;
     const fs::path game_dir = fs::path(g_base + g.dir);
-    const std::string rel = std::string("../../dumps/") + g.disc;
-    if (!fs::is_regular_file(game_dir / rel, ec)) return;      // nothing better to offer
+    // <project>/dumps/<disc>, as a full path computed now: correct wherever
+    // the project lives today, and unambiguous for every part of the runtime.
+    const fs::path dump = fs::weakly_canonical(fs::path(g_base) / ".." / "dumps" / g.disc, ec);
+    if (ec || !fs::is_regular_file(dump, ec)) return;           // nothing better to offer
+    const std::string rel = dump.generic_string();
     auto stale = [&](const std::string& v) {
         if (v.empty()) return true;
         fs::path p(v);
