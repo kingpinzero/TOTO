@@ -1,0 +1,48 @@
+{
+  "format_version": 1,
+  "game": {
+    "name": "TOTO",
+    "id": "SLPS-01601",
+    "boot_exe": "SLPS_016.01"
+  },
+  "marketing": {
+    "description": "Rally de Africa / Rally de Europe static recompilation",
+    "publisher": "Prism Arts",
+    "year": "1998",
+    "region": "JP",
+    "players": 2
+  },
+  "rom_identity": {
+    "cue_name": "Rally de Africa (Japan).cue",
+    "bin_name": "Rally de Africa (Japan).bin",
+    "track_counts": [
+      1
+    ],
+    "require_cue": true,
+    "data_track": {
+      "size": 185205888,
+      "md5": "e942a89df589e52f7f2778b6dab12185",
+      "sha1": "5b43236ab8ead3803810f3bc103927b8e586f8ba",
+      "crc32": "1aea88c5"
+    },
+    "disc_fp": "6bc9ac28f6ee257e4b4f41205cd141bd0eadf057209d0efc03eb4a01c1b9e655"
+  },
+  "exe": {
+    "load_address": "0x80010000",
+    "entry_pc": "0x80011F48",
+    "text_size": "0x00091800",
+    "stack_base": "0x801FFFF0"
+  },
+  "seeds": {
+    "count": 820,
+    "source": "boot_exe_jal"
+  },
+  "warnings": [
+    "cue has only 1 TRACK \u2014 Track-01-only dumps fail multi-track netplay/catalog gates; prefer a full Redump cue."
+  ],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

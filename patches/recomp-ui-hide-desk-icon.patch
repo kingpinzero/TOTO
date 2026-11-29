@@ -1,0 +1,18 @@
+--- a/recomp-ui/src/common/backends/imgui/launcher_imgui.cpp	2026-11-28 21:34:23.321270346 +0100
++++ b/recomp-ui/src/common/backends/imgui/launcher_imgui.cpp	2026-11-28 21:34:23.322783406 +0100
+@@ -2680,6 +2680,7 @@
+         }
+     }
+ 
++#ifndef TOTO_NO_DESK_ICON  /* TOTO: shortcuts are made by TOTO.exe */
+     ImGui::SetCursorPos(ImVec2(corner.x + availw - side, y));
+     if (corner_button("##desk_icon", side, have_dir, 1, th)) {
+         // What the menu can offer is looked up once, as it opens.
+@@ -2725,6 +2726,7 @@
+                                                "game on a memory card gives its save icon."));
+         ImGui::EndPopup();
+     }
++#endif
+     ImGui::SetCursorPos(back);
+ }
+ 

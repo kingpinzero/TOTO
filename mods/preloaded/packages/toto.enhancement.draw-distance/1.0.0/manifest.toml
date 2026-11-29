@@ -1,0 +1,46 @@
+format_version = 5
+id = "toto.enhancement.draw-distance"
+version = "1.0.0"
+name = "Draw Distance"
+author = "TOTO"
+description = "Draws scenery and road of the track sections ahead, so distant objects no longer build up piece by piece."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLPS-01601"
+
+[[target]]
+game_id = "SLPS-02679"
+
+[[feature]]
+id = "draw-distance"
+name = "Draw Distance"
+description = "Extends the game's precomputed visibility lists with the sections ahead. Game logic is unchanged."
+group = "Detail"
+default_enabled = true
+
+[[option]]
+feature = "draw-distance"
+id = "range"
+label = "Range"
+description = "Stock draws exactly what the PlayStation did. Extended and Maximum add the scenery of more track positions ahead."
+group = "Detail"
+type = "choice"
+default = "Extended"
+
+[[option.choice]]
+value = "Stock"
+label = "Stock"
+
+[[option.choice]]
+value = "Extended"
+label = "Extended"
+
+[[option.choice]]
+value = "Maximum"
+label = "Maximum"
+
+[[plugin]]
+feature = "draw-distance"
+id = "toto.drawdistance"

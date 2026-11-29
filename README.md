@@ -1,0 +1,54 @@
+# TOTO — Prism Arts Rally Collection
+
+Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
+**Rally de Europe** (SLPS-02679, 2000) for Windows, built on
+[PSXRecomp](https://github.com/mstan/psxrecomp) and
+[recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui).
+
+> **No game files are included.** This repository contains only TOTO's own
+> code and configuration. You must supply your own dumps of the original
+> Japanese discs. The game code is translated locally, on your machine,
+> from your discs.
+
+## Features
+- Native widescreen (16:9 / 16:10 / 21:9) with real geometry at the sides,
+  not a stretched image.
+- PGXP precision: no texture warping or polygon seams on the road.
+- Extended draw distance (Stock / Extended / Maximum).
+- Modern renderer options: internal resolution, VSync, anisotropic filtering,
+  texture filtering (Nearest / Bilinear / Stable / xBR) under
+  Settings > Display > Image filtering.
+- **TOTO.exe** collection launcher: choose the game, and its own settings
+  launcher opens next. It can also create a desktop shortcut.
+
+## Requirements
+- Windows 10/11 x64.
+- The retcomm toolchain zip from
+  [RetroPorting-Toolchains](https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/latest),
+  extracted to `retcomm-toolchain\` next to `build_windows.bat` (or set
+  `TOTO_TOOLCHAIN` to its folder).
+- Your own dumps, as `.cue` + `.bin`, in `dumps\`:
+  - `dumps\Rally de Africa (Japan).cue`
+  - `dumps\Rally de Europe (Japan).cue`
+
+## Build and play
+1. Run `build_windows.bat`. The first run translates both games from your
+   discs and compiles them, which takes a while.
+2. Run `play.bat`, or `build-release\TOTO.exe`.
+
+## Known issues
+- Widescreen only (not in 4:3): a strip about 4 lines tall at the top of the
+  picture can show leftover graphics, and small dark wedges can appear on the
+  tops of rock walls in the exterior view. Both come from how the framework
+  composes the wide picture, not from the game.
+- 60 FPS is not available: the game logic runs at 30 Hz and the framework
+  version TOTO uses has no working in-between frame generation.
+
+## Optional covers
+Box art is not distributed. If you have your own scans, see
+`launcher_toto\artwork\README.txt`. Without them, TOTO shows plain cards.
+
+## License
+TOTO's code follows the framework license, PolyForm Noncommercial 1.0.0.
+Rally de Africa and Rally de Europe are © Prism Arts. This project is not
+affiliated with Prism Arts or Sony Interactive Entertainment.

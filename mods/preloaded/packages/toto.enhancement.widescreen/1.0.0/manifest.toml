@@ -1,0 +1,50 @@
+format_version = 5
+id = "toto.enhancement.widescreen"
+version = "1.0.0"
+name = "Widescreen"
+author = "TOTO"
+description = "Native-wide rendering: the 3D world is drawn at the sides instead of stretching the 4:3 image."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLPS-01601"
+
+[[target]]
+game_id = "SLPS-02679"
+
+[[feature]]
+id = "widescreen"
+name = "Widescreen"
+description = "Render the game natively at the window's aspect ratio (no stretch). The HUD stays at its original 4:3 layout."
+group = "Display"
+default_enabled = true
+
+[[option]]
+feature = "widescreen"
+id = "aspect"
+label = "View"
+description = "Fit to Window follows the window/monitor up to 21:9. Fixed ratios use the same renderer."
+group = "Display"
+type = "choice"
+default = "Fit"
+
+[[option.choice]]
+value = "Fit"
+label = "Fit to Window"
+
+[[option.choice]]
+value = "16:9"
+label = "16:9"
+
+[[option.choice]]
+value = "16:10"
+label = "16:10"
+
+[[option.choice]]
+value = "21:9"
+label = "21:9"
+
+[[plugin]]
+feature = "widescreen"
+id = "toto.widescreen"

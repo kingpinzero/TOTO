@@ -1,0 +1,88 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Rally de Africa"
+id = "SLPS-01601"
+players = 2
+exe = "disc/SLPS_016.01"
+discs = ['dumps/Rally de Africa (Japan).cue', 'dumps/Rally de Europe (Japan).cue']  # your own dumps, in TOTO/dumps/
+disc_serials = ["SLPS-01601", "SLPS-02679"]
+program_discs = [1]
+load_address = "0x80010000"
+entry_pc = "0x80011F48"
+text_size = "0x00091800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Rally de Africa (Japan).bin"
+cue_name = "Rally de Africa (Japan).cue"
+boot_exe = "SLPS_016.01"
+known_sizes = [185205888]
+known_md5 = [
+  "e942a89df589e52f7f2778b6dab12185",
+]
+known_sha1 = [
+  "5b43236ab8ead3803810f3bc103927b8e586f8ba",
+]
+known_crc32 = [
+  "1aea88c5",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+# Trusted mod instruction hooks (inert unless an active plugin registers them).
+# 0x800594C8 / 0x80059684: right after each background sprite is built by the
+# sky/backdrop renderer (func 80058F7C) -> widescreen background tagging.
+mod_instruction_sites = ["0x800594C8", "0x80059684", "0x800597CC"]
+
+[runtime]
+window_title = "Rally de Africa"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+offer_frame_interpolation = false   # retired in the framework; 60 fps comes from a TOTO mod
+aspect_ratio = "4:3"
+# TOTO defaults (PGXP build): measured 99.4% precise triangles on Lake Victoria.
+geometry_correction = true      # sub-pixel vertices: no wobble
+perspective_texturing = true    # no texture warping on the road
+pgxp_culling = true
+pgxp_depth_buffer = true        # required for seam expansion
+pgxp_seam = "fine"              # closes hairline cracks between polygons
+
+[widescreen]
+native_wide = true    # activated by the toto.enhancement.widescreen mod
+gte_game_mode = true  # fully 3D title: GTE activity marks gameplay frames
+
+# Road mesh (func 80062A54): a quad is dropped when all four vertices are past
+# OFX +/- width/2. While widened, keep them (vertical/near tests unchanged).
+[[widescreen.cull.keep]]
+address = "0x80062AD8"
+expected = "0x030C082A"   # slt at, t8, t4  (right edge)
+result = 0
+
+[[widescreen.cull.keep]]
+address = "0x80062A7C"
+expected = "0x0198082B"   # sltu at, t4, t8 (all four vertices nearer than H/2)
+result = 0
+
+[[widescreen.cull.keep]]
+address = "0x80062B0C"
+expected = "0x0198082A"   # slt at, t4, t8  (left edge)
+result = 0
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 1
+required_disc_fp = "6bc9ac28f6ee257e4b4f41205cd141bd0eadf057209d0efc03eb4a01c1b9e655"

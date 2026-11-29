@@ -1,0 +1,86 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Rally de Europe"
+id = "SLPS-02679"
+players = 2
+exe = "disc/SLPS_026.79"
+discs = ['dumps/Rally de Africa (Japan).cue', 'dumps/Rally de Europe (Japan).cue']  # your own dumps, in TOTO/dumps/
+disc_serials = ["SLPS-01601", "SLPS-02679"]
+program_discs = [2]
+load_address = "0x80010000"
+entry_pc = "0x80012444"
+text_size = "0x00092000"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Rally de Europe (Japan).bin"
+cue_name = "Rally de Europe (Japan).cue"
+boot_exe = "SLPS_026.79"
+known_sizes = [318138576]
+known_md5 = [
+  "a77631dc808d0f49ef3a74a8a14a4fb7",
+]
+known_sha1 = [
+  "2e6b74775e2dadf6dc164bf40f5454502c7e1018",
+]
+known_crc32 = [
+  "d5ffa886",
+]
+
+[recompiler]
+seeds = "seeds/europe_ghidra_funcs.txt"
+out_dir = "generated_europe"
+strict = true
+# Trusted mod instruction hooks (see game.toml for Rally de Africa):
+# backdrop sprites built by func 800580A0 -> widescreen background tagging.
+mod_instruction_sites = ["0x800585EC", "0x800587A8", "0x800588F0"]
+
+[runtime]
+window_title = "Rally de Europe"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+offer_frame_interpolation = false   # retired in the framework; 60 fps comes from a TOTO mod
+aspect_ratio = "4:3"
+# TOTO defaults (PGXP build), as Rally de Africa.
+geometry_correction = true
+perspective_texturing = true
+pgxp_culling = true
+pgxp_depth_buffer = true
+pgxp_seam = "fine"
+
+[widescreen]
+native_wide = true    # activated by the toto.enhancement.widescreen mod
+gte_game_mode = true  # fully 3D title: GTE activity marks gameplay frames
+
+# Road mesh (func 8005E588), as Rally de Africa's 80062A54.
+[[widescreen.cull.keep]]
+address = "0x8005E5B0"
+expected = "0x0198082B"   # sltu at, t4, t8 (all four vertices nearer than H/2)
+result = 0
+
+[[widescreen.cull.keep]]
+address = "0x8005E60C"
+expected = "0x030C082A"   # slt at, t8, t4  (right edge)
+result = 0
+
+[[widescreen.cull.keep]]
+address = "0x8005E640"
+expected = "0x0198082A"   # slt at, t4, t8  (left edge)
+result = 0
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 1
+required_disc_fp = "be20f65f4e86807bd3565a0612cab94a73ba10a098c56175208b21af321cbaca"
