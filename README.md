@@ -49,7 +49,10 @@ Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
 
 ## Build and play
 1. Run `build_windows.bat`. The first run translates both games from your
-   discs and compiles them, which takes a while.
+   discs and compiles them, which takes a while. At the end it cleans up what
+   is only needed to build (generated code, build intermediates and the
+   toolchain it downloaded, about 1.5 GB) after 20 seconds; press N to keep
+   them. Running it again later simply rebuilds from scratch.
 2. Run `play.bat`, or `build-release\TOTO.exe`.
 
 ## Known issues

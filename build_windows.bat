@@ -86,19 +86,56 @@ goto :ok
 )
 :ok
 echo.
+echo [TOTO] Build completata / build complete.
+call :cleanup
+echo.
 echo [TOTO] Fatto! Avvia la collezione con play.bat (oppure build-release\TOTO.exe)
+echo        Done! Start the collection with play.bat
 pause
 
 exit /b 0
 
 rem ---- subroutines ----
 :find_toolchain
+rem TC = toolchain folder; TC_LOCAL = it lives inside this project (cleanup may
+rem delete it). No parentheses around paths: a folder name with ")" would break.
 set "TC="
-for %%D in ("%TOTO_TOOLCHAIN%" "%HERE%retcomm-toolchain" "%HERE%..\retcomm-toolchain" "%HERE%..\..\retcomm-toolchain" "C:\retcomm-toolchain") do (
-  if not defined TC if exist "%%~D\env.bat" set "TC=%%~fD"
-)
+set "TC_LOCAL="
+if defined TOTO_TOOLCHAIN if exist "%TOTO_TOOLCHAIN%\env.bat" set "TC=%TOTO_TOOLCHAIN%"
+if defined TC goto :ft_done
+if exist "%HERE%retcomm-toolchain\env.bat" set "TC=%HERE%retcomm-toolchain"
 rem The zip extracted into its own subfolder of retcomm-toolchain\ works too.
-if not defined TC for /d %%D in ("%HERE%retcomm-toolchain\*") do (
-  if not defined TC if exist "%%~D\env.bat" set "TC=%%~fD"
-)
+if not defined TC for /d %%D in ("%HERE%retcomm-toolchain\*") do if not defined TC if exist "%%~D\env.bat" set "TC=%%~fD"
+if defined TC set "TC_LOCAL=1"
+if defined TC goto :ft_done
+for %%D in ("%HERE%..\retcomm-toolchain" "%HERE%..\..\retcomm-toolchain" "C:\retcomm-toolchain") do if not defined TC if exist "%%~D\env.bat" set "TC=%%~fD"
+:ft_done
+exit /b 0
+
+rem After a successful build, remove what is only needed to BUILD: the code
+rem generated from the discs, CMake's intermediate files and the toolchain
+rem (only if it lives inside this project). Automatic after 20 seconds; N
+rem keeps everything. Running build_windows.bat again rebuilds from scratch
+rem (it regenerates the code and offers to download the toolchain again).
+:cleanup
+echo.
+echo [TOTO] Pulizia: elimino i file che servono solo per compilare - circa 1.5 GB:
+echo        Cleanup: deleting files only needed to build:
+echo          generated\, generated_europe\, intermedi di build-release\
+if defined TC_LOCAL echo          retcomm-toolchain\ - toolchain
+echo        Giochi, dump, salvataggi e copertine restano. / Games, dumps, saves and covers stay.
+choice /C SYN /N /T 20 /D S /M "Procedo? / Go ahead? [S/Y = si/yes, N = no] - si tra 20 s / yes in 20 s "
+if errorlevel 3 goto :cleanup_skip
+for %%D in (generated generated_europe) do if exist "%HERE%%%D" rmdir /s /q "%HERE%%%D"
+for %%D in (CMakeFiles _deps psx_execution native-cpu-spans native-idle-wait) do if exist "%HERE%build-release\%%D" rmdir /s /q "%HERE%build-release\%%D"
+for %%F in (build.ninja .ninja_deps .ninja_log CMakeCache.txt cmake_install.cmake) do if exist "%HERE%build-release\%%F" del /q "%HERE%build-release\%%F"
+del /q "%HERE%build-release\*.a" >nul 2>&1
+if not defined TC_LOCAL goto :cleanup_done
+for /d %%D in ("%HERE%retcomm-toolchain\*") do rmdir /s /q "%%D"
+for %%F in ("%HERE%retcomm-toolchain\*") do if /i not "%%~nxF"=="README.txt" del /q "%%F"
+:cleanup_done
+echo [TOTO] Pulizia completata / cleanup done.
+exit /b 0
+:cleanup_skip
+echo [TOTO] Pulizia saltata / cleanup skipped.
 exit /b 0
