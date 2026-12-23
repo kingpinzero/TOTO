@@ -14,6 +14,9 @@ Static recompilation of **Rally de Africa** (SLPS-01601, 1998) and
 > Japanese discs. The game code is translated locally, on your machine,
 > from your discs.
 
+<p align="center"><a href="https://www.paypal.com/donate?business=9AU7V4X7P2UEN&no_recurring=0&currency_code=EUR&item_name=To+support+more+projects+and+development+costs.+Anything+helps%2C+even+a+coffee%21+Thanks+from+the+bottom+of+my+heart%21"><img src="https://www.paypalobjects.com/en_US/IT/i/btn/btn_donateCC_LG.gif" alt="Donate with PayPal"></a><br>
+<i>Enjoying it? Support the development of this and future projects with a donation, even just a coffee ☕ Thank you from the bottom of my heart ❤️</i></p>
+
 ## Features
 - Native widescreen (16:9 / 16:10 / 21:9) with real geometry at the sides,
   not a stretched image.
