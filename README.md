@@ -73,6 +73,14 @@ Box art is not distributed. If you have your own scans, save them as
 show up in TOTO.exe and in each game's launcher, with no rebuild. Without
 them, TOTO shows plain cards.
 
+## More projects by the same author
+
+* **[SSF2T DOS Edition Remastered](https://github.com/kingpinzero/SSF2T-DOS-Edition-Remastered)**: the forgotten 1995 PC CD-ROM *Super Street Fighter II Turbo*, native on Windows
+* **[Pray for Death: Dead Again](https://github.com/kingpinzero/DEADAGAIN)**: the 1996 DOS fighting game, statically recompiled for Windows and Linux
+* **[Fightin' Spirit CD32 Remaster](https://github.com/kingpinzero/Fightin-Spirit-Perpetual-Craze)**: Light Shock's Italian cult fighter, native on Windows and Linux
+* **[Gekido Collection](https://github.com/kingpinzero/Gekido-Collection)**: *Gekido: Urban Fighters* (PS1) and *Gekido Advance* (GBA), recompiled, with a launcher and extras
+* **[KZ Release Tracker](https://github.com/kingpinzero/kz-release-tracker)**: a tiny Windows app that follows the latest releases of the projects you care about
+
 ## License
 TOTO's code follows the framework license, PolyForm Noncommercial 1.0.0.
 Rally de Africa and Rally de Europe are © Prism Arts. This project is not
